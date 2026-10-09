@@ -219,61 +219,75 @@ class CaseDetailsMessage_Schema(Message_Schema):
     powerup = fields.Boolean(required= True)
     detalhesUtilizado = fields.Integer(required= True)
 
-class WordSendMessage(Message):
-    __tablename__ = "word_send_message"
 
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
-    palavraCorreta = db.Column(db.Boolean)
+# Basicamente igual ao WordValidationMessage
+# Generalizar:
+# Padronizar os nomes dos campos a serem enviados (word, correct)
+# O campo MessageType identifica o tipo de mensagem
+
+class WordMessage(Message):
+    # Unificação entre WordSendMessage e WordValidationMessage
+
+    __tablename__ = "word_message"
+
+    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key=True)
+    word    = db.Column(db.String(MAX_STR))
+    correct = db.Column(db.Boolean)
 
     __mapper_args__ = {
-        'polymorphic_identity': 'WordSendMessage'
+            'polymorphic_identity': 'WordMessage'
     }
 
-    def __init__(self, messageType, time, playerID, gameID, resourceID, palavraCorreta):
+    def __init__(self, messageType, time, playerID, gameID, resourceID, word, correct):
         super().__init__(messageType, time, playerID, gameID, resourceID)
-        self.palavraCorreta = palavraCorreta
+        self.word    = word;
+        self.correct = correct;
 
     @classmethod 
     def extract(cls, data: dict):
-        return cls(data['messageType'], data['time'], data['playerID'], data['gameID'], data['resourceID'], data['palavraCorreta'])
-        
+        return cls(data['messageType'], data['time'], data['playerID'], data['gameID'], data['resourceID'], data['word'], data['correct'])
+
+class WordMessage_Schema(Message_Schema):
+    class Meta(Message_Schema.Meta):
+        model = WordMessage
+
+    word    = fields.String(required=True)
+    correct = fields.Boolean(required= True)
+
+class WordValidationMessage(WordMessage):
+
+    __mapper_args__ = {
+    "polymorphic_identity":"WordValidationMessage"
+    }
+
+class WordSendMessage(WordMessage):
+    
+    __mapper_args__ = {
+    "polymorphic_identity":"WordSendMessage"
+    }
+
+class WordValidationMessage_Schema(Message_Schema):
+    class Meta(Message_Schema.Meta):
+        model = WordValidationMessage
+
+    word = fields.String(required=True)
+    correct = fields.Boolean(required=True)
 
 
 class WordSendMessage_Schema(Message_Schema):
     class Meta(Message_Schema.Meta):
         model = WordSendMessage
 
-    palavraCorreta = fields.Boolean(required= True)
+    word = fields.String(required=True)
+    correct = fields.Boolean(required=False, allow_none=True)
 
 
-class WordValidationMessage(Message):
-    __tablename__ = "word_validation_message"
 
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
-    word = db.Column(db.String(MAX_STR))
-    correct = db.Column(db.Boolean)
 
-    __mapper_args__ = {
-        'polymorphic_identity': 'WordValidationMessage'
-    }
 
-    def __init__(self, messageType, time, playerID, gameID, resourceID, word, correct):
-        super().__init__(messageType, time, playerID, gameID, resourceID)
 
-        self.word = word
-        self.correct = correct
 
-    @classmethod 
-    def extract(cls, data: dict):
-        return cls(data['messageType'], data['time'], data['playerID'], data['gameID'], data['resourceID'], data['word'], data['correct'])
-        
-        
-        
-class WordValidationMessage_Schema(Message_Schema):
-    class Meta(Message_Schema.Meta):
-        model = WordValidationMessage
-    word = fields.String(required= True)
-    correct = fields.Boolean(required= True)
+
 
 
 class TimeStatsMessage(Message):
@@ -337,7 +351,14 @@ def get():
         cms, schm = select(e)
         specific = cms.query.filter(cms.id == e['id']).all()
         specific = schm(many= True).dump(specific)
-        print(specific, schm)
+
+
+        print("MESSAGE:", e)
+        print("CLASS:", cms)
+        print("ID:", e["id"])
+        print("SPECIFIC:", specific)
+
+        #print(specific, schm)
         
         messages[idx] = specific[0]
         idx += 1
