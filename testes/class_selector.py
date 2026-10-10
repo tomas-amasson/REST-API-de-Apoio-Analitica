@@ -225,46 +225,55 @@ class CaseDetailsMessage_Schema(Message_Schema):
 # Padronizar os nomes dos campos a serem enviados (word, correct)
 # O campo MessageType identifica o tipo de mensagem
 
-class WordMessage(Message):
+class WordSendMessage(Message):
     # Unificação entre WordSendMessage e WordValidationMessage
 
-    __tablename__ = "word_message"
+    __tablename__ = "word_send_message"
 
     id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key=True)
-    word    = db.Column(db.String(MAX_STR))
-    correct = db.Column(db.Boolean)
+    palavraDigitada    = db.Column(db.String(MAX_STR))
+    palavraCorreta = db.Column(db.Boolean)
+    palavraEsperada  = db.Column(db.String(MAX_STR))
 
     __mapper_args__ = {
-            'polymorphic_identity': 'WordMessage'
+            'polymorphic_identity': 'WordSendMessage'
     }
 
-    def __init__(self, messageType, time, playerID, gameID, resourceID, word, correct):
+    def __init__(self, messageType, time, playerID, gameID, resourceID, palavraDigitada, palavraCorreta, palavraEsperada):
         super().__init__(messageType, time, playerID, gameID, resourceID)
-        self.word    = word;
-        self.correct = correct;
+        self.palavraDigitada    = palavraDigitada
+        self.palavraCorreta = palavraCorreta
+        self.palavraEsperada  = palavraEsperada
 
     @classmethod 
     def extract(cls, data: dict):
-        return cls(data['messageType'], data['time'], data['playerID'], data['gameID'], data['resourceID'], data['word'], data['correct'])
+        return cls(data['messageType'], data['time'], data['playerID'], data['gameID'], data['resourceID'], data['palavraDigitada'], data['palavraCorreta'], data['palavraEsperada'])
 
-class WordMessage_Schema(Message_Schema):
+class WordSendMessage_Schema(Message_Schema):
     class Meta(Message_Schema.Meta):
-        model = WordMessage
+        model = WordSendMessage
 
-    word    = fields.String(required=True)
-    correct = fields.Boolean(required= True)
+    palavraDigitada   = fields.String(required=True)
+    palavraCorreta = fields.Boolean(required= True)
+    palavraEsperada  = fields.String(required=True)
 
-class WordValidationMessage(WordMessage):
+class WordValidationMessage(Message):
+    
+    __tablename__ = "word_validation_message"
 
     __mapper_args__ = {
     "polymorphic_identity":"WordValidationMessage"
     }
 
-class WordSendMessage(WordMessage):
-    
-    __mapper_args__ = {
-    "polymorphic_identity":"WordSendMessage"
-    }
+    id      = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key=True)
+    word    = db.Column(db.String(MAX_STR))
+    correct = db.Column(db.Boolean)
+
+    def __init__(self, messageType, time, playerID, gameID, resourceID, word, correct):
+            super().__init__(messageType, time, playerID, gameID, resourceID)
+            self.word    = word
+            self.correct = correct
+        
 
 class WordValidationMessage_Schema(Message_Schema):
     class Meta(Message_Schema.Meta):
@@ -274,12 +283,6 @@ class WordValidationMessage_Schema(Message_Schema):
     correct = fields.Boolean(required=True)
 
 
-class WordSendMessage_Schema(Message_Schema):
-    class Meta(Message_Schema.Meta):
-        model = WordSendMessage
-
-    word = fields.String(required=True)
-    correct = fields.Boolean(required=False, allow_none=True)
 
 
 
