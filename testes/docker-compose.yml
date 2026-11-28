@@ -2,6 +2,8 @@
 
 services:
   api:
+    environment:
+     JAVA_TOOL_OPTIONS: "-Dorg.knime.js.cef.skip_windowless_chromium_initialization=true"
     build: .
     depends_on:
       db:

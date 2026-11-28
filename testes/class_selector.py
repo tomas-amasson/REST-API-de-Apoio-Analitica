@@ -1,13 +1,36 @@
-from flask import Flask, request, jsonify, make_response
+from flask import Flask, request, jsonify, make_response, redirect
 from flask_sqlalchemy import SQLAlchemy
-from os import environ
+from os import environ, path
 from dotenv import load_dotenv
 import datetime
 
 from marshmallow_sqlalchemy import SQLAlchemySchema
 from marshmallow import fields
 
+import plotly.graph_objects as go
+import pandas as pd
+import knime
+
+
+# Deve ser retirado ao final dessa etapa
+from dash import Dash, dcc, html, Input, Output
+from pypmml import Model
+
+
+# Database
 MAX_STR = 30
+
+# Visualization
+CSV_TEMP = "data/temp.csv"
+CSV_PATH    = "data/mysql.csv"
+MODEL_PATH  = "dynmodel.pmml"
+KNIME_PATH  = "/api/knime_5.8.4/knime" 
+WORKSPACE_PATH  = "/api/knime-workspace"
+WORKFLOW_PATH   = "knime8"
+
+product = pd.DataFrame()
+transform = {"cluster_0": "red", "cluster_1": "blue", "cluster_2":"green"}
+post_data = []
 
 def get_uri():
     uri = ''
@@ -28,6 +51,46 @@ def get_uri():
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = get_uri()
 db = SQLAlchemy(app)
+
+
+
+
+
+
+
+
+
+dash_app = Dash(
+    "Visualização",
+    server=app,
+    url_base_pathname="/dash/"
+)
+
+current_figure = go.Figure()
+
+dash_app.layout = lambda: html.Div([
+    html.H1("Erros x Tempo"),
+    dcc.Graph(id="live-plot", figure=current_figure),
+    html.Pre(id="debug-output"),
+    dcc.Interval(
+        id="plot-update",
+        interval=60000,
+        n_intervals=20000
+    )
+])
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Message(db.Model):
     __tablename__ = "message"
@@ -78,7 +141,7 @@ class Message_Schema(SQLAlchemySchema):
 
 class PlayGameMessage(Message):
     __tablename__ = "play_game_message"
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key= True)
 
     __mapper_args__ = {
         'polymorphic_identity': 'PlayGameMessage'
@@ -102,7 +165,7 @@ class PlayGameMessage_Schema(Message_Schema):
 
 class GameModeMessage(Message):
     __tablename__ = "game_mode_message"
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key= True)
     gameMode = db.Column(db.Integer)
 
     __mapper_args__ = {
@@ -127,7 +190,7 @@ class GameModeMessage_Schema(Message_Schema):
 
 class CaseSelectedMessage(Message):
     __tablename__ = "case_selected_message"
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key= True)
     caseID = db.Column(db.Integer)
 
     __mapper_args__ = {
@@ -157,7 +220,7 @@ class CaseSelectedMessage_Schema(Message_Schema):
 class PowerUpMessage(Message):
     __tablename__ = "power_up_message"
 
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key= True)
     powerupType = db.Column(db.Integer)
     powerup = db.Column(db.Boolean)
     powerupUtilizado = db.Column(db.Integer)
@@ -191,7 +254,7 @@ class PowerUpMessage_Schema(Message_Schema):
 class CaseDetailsMessage(Message):
     __tablename__ = "case_details_message"
 
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key= True)
     powerup = db.Column(db.Boolean)
     detalhesUtilizado = db.Column(db.Integer)
     
@@ -230,7 +293,7 @@ class WordSendMessage(Message):
 
     __tablename__ = "word_send_message"
 
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key=True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key=True)
     palavraDigitada    = db.Column(db.String(MAX_STR))
     palavraCorreta = db.Column(db.Boolean)
     palavraEsperada  = db.Column(db.String(MAX_STR))
@@ -265,7 +328,7 @@ class WordValidationMessage(Message):
     "polymorphic_identity":"WordValidationMessage"
     }
 
-    id      = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key=True)
+    id      = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key=True)
     word    = db.Column(db.String(MAX_STR))
     correct = db.Column(db.Boolean)
 
@@ -296,7 +359,7 @@ class WordValidationMessage_Schema(Message_Schema):
 class TimeStatsMessage(Message):
     __tablename__ = "time_stats_message"
 
-    id = db.Column(db.Integer, db.ForeignKey("message.id"), primary_key= True)
+    id = db.Column(db.Integer, db.ForeignKey("message.id", ondelete="CASCADE"), primary_key= True)
     timeEvent   = db.Column(db.Integer, nullable = False)
     timeType    = db.Column(db.Integer, nullable = False)
     level       = db.Column(db.String(MAX_STR), nullable = True)
@@ -354,15 +417,7 @@ def get():
         cms, schm = select(e)
         specific = cms.query.filter(cms.id == e['id']).all()
         specific = schm(many= True).dump(specific)
-
-
-        print("MESSAGE:", e)
-        print("CLASS:", cms)
-        print("ID:", e["id"])
-        print("SPECIFIC:", specific)
-
-        #print(specific, schm)
-        
+                 
         messages[idx] = specific[0]
         idx += 1
     
@@ -403,7 +458,6 @@ def delete_id(id: int):
 @app.route('/api', methods= ['POST'])
 def post():
     data_in = request.get_json()
-    print(data_in)
     scls, sschm = select(data_in)
 
     message_schema = sschm()
@@ -412,7 +466,15 @@ def post():
     db.session.add(message)
     db.session.commit()
 
+    
+
     result = message_schema.dump(message)
+
+    # Lista que armazena os novos posts, utilizados pelos mecanismos de visualização
+    global post_data
+    post_data.append(result)
+    print('ADCIONADO', result)
+
     return make_response(jsonify({"message": result}), 201)
 
 @app.route('/api/<int:id>', methods= ['PUT'])
@@ -437,6 +499,204 @@ def put(id: int):
     db.session.commit()
 
     return make_response(jsonify([sdumped]))
+
+
+
+
+
+
+
+# Preocupação:
+# Quando o servidor da um redirect para /dash/ ele para de aceitar posts?
+
+
+
+
+
+
+
+
+
+
+# Visualization Methods
+@app.route('/dash', methods=['GET'])
+def visualizate():
+
+    global current_figure
+    use_csv = CSV_PATH
+
+    #Entrada: Banco de Dados (datetime)
+    initial = pd.read_csv(use_csv, sep=",",  encoding = "ISO-8859-1")
+    reset_csv(CSV_TEMP)
+
+    # TESTE (DEVE SER RETIRADO)
+    add_to_csv(CSV_TEMP, post_data)
+
+    initial['time'] = (pd.to_datetime(initial['time'], format="ISO8601", utc=True).astype('int64') / 1000000000).astype('int64')
+    initial.drop(columns=['time_s'], inplace=True)
+
+
+    product = execute_knime8(initial) 
+    clusterize(product)
+
+    fx = go.Figure()
+
+    for cluster, color in transform.items():
+        subset = product[product["Cluster"] == cluster]
+
+        fx.add_trace(
+            go.Scatter(
+                x=subset["TempoOriginal"].tolist(),
+                y=subset["ErrosOriginal"].tolist(),
+                mode="markers",
+                name=str(cluster),
+                marker={
+                    "color": color,
+                    "size": subset["Performance"].clip(lower=1).tolist(),
+                    "sizemode": "area",
+                    "sizeref": max(product["Performance"].max(), 1) / 30,
+                    "sizemin": 4
+                }
+            )
+        )
+    fx.update_layout(
+        title="ErrosxTempo",
+        xaxis_title="TempoOriginal",
+        yaxis_title="ErrosOriginal",
+        xaxis={"range": [0, 1100]},
+        yaxis={"range": [0, 120]}
+    )
+    current_figure = fx
+
+    return redirect("/dash/")
+
+    #fx.update_layout(
+    #    title="ErrosxTempo",
+    #    xaxis_title="TempoOriginal",
+    #    yaxis_title="ErrosOriginal",
+    #    xaxis={"range": [0, 1100]},
+    #    yaxis={"range": [0, 120]}
+    #)
+
+    #dash_app.layout = html.Div([
+    #    html.H1("Erros x Tempo"),
+    #    dcc.Graph(id="live-plot", figure=fx),
+    #    html.Pre(id="debug-output"),
+    #    dcc.Interval(id="plot-update", interval=120000, n_intervals=20000)
+    #])
+
+    #return fx.to_html(full_html=True, include_plotlyjs="cdn")
+
+
+
+
+@dash_app.callback(
+        Output('live-plot', 'extendData'),
+        Input('plot-update', 'n_intervals')
+)
+def input_data(n_intervals):
+    global post_data
+
+    # Transforma os POSTs em CSV para compatibilidade com o knime
+    print("POST", post_data)
+    print(len(post_data))
+
+    add_to_csv(CSV_TEMP, post_data)
+    post_data = []
+
+    data = pd.read_csv(CSV_TEMP, sep=",", encoding="ISO-8859-1")
+
+    try:
+        data['correct'] = data['correct'].astype(bool)
+        data = execute_knime8(data)
+        print("Knime Excuted Sucessfully")
+        clusterize(data)
+
+        ndata = {
+            "x": [],
+            "y": [],
+            "marker.size": []
+        }   
+
+        for cluster in ["cluster_0", "cluster_1", "cluster_2"]:
+            subset = data[data["Cluster"] == cluster]
+            ndata["x"].append(subset["TempoOriginal"].to_list())
+            ndata["y"].append(subset["ErrosOriginal"].to_list())
+            ndata["marker.size"].append(subset["Performance"].to_list())
+
+        reset_csv(CSV_TEMP)
+
+    except ValueError:
+        return []
+    
+    return ndata, [0,1, 2]
+
+
+@dash_app.callback(
+        Output("debug-output", "children"),
+        Input("live-plot", 'extendData')
+)
+def show_update(data):
+    return repr(data)
+
+#@dash_app.callback(
+#        Output("live-plot", "figure"),
+#        Input("plot-update", "n_intervals")
+#)
+#def update_graph(n_intervals):
+#    return current_figure
+
+def execute_knime8(data):
+    print("Executing Knime.")
+    print(data)
+
+    knime.executable_path = KNIME_PATH    
+    with knime.Workflow(workflow_path=WORKFLOW_PATH, workspace_path=WORKSPACE_PATH) as kwf:
+
+        # Input CSV teste
+        kwf.data_table_inputs[0] = data
+
+        kwf.save_after_execution = True
+        kwf.execute()
+        output = kwf.data_table_outputs[0]
+    print("Knime Ended.")
+    return output
+
+def clusterize(data):
+    model = Model.load(MODEL_PATH)
+    clusterized = data.apply(lambda row: model.predict(row), axis=1) #formato JAVA
+    
+    data["Cluster"] = clusterized["cluster_name"]
+
+def add_to_csv(csvfile, data):    
+
+    columns = [
+        "id", "messageType", "time", "playerID",
+        "gameID", "resourceID", "word", "correct",
+        "timeEvent", "timeType", "level"
+    ]
+
+    #print("DATA", data)
+    add = pd.DataFrame(data)
+    add = add.reindex(columns=columns)
+
+    #print("ADD", add)  
+    add.to_csv(
+        csvfile,
+        mode= "a",
+        header= not path.exists(csvfile) or path.getsize(csvfile) == 0,
+        index= False
+    )
+
+def reset_csv(csvfile):
+    newdata = pd.DataFrame(
+        columns=["id","messageType","time","playerID","gameID","resourceID","word","correct","timeEvent","timeType","level"]
+    )
+
+    newdata.to_csv(csvfile, index=False)
+
+
+
 
 
 
