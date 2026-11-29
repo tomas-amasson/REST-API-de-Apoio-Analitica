@@ -12,6 +12,9 @@ import pandas as pd
 import knime
 
 
+import redis
+interests = ["TimeStatsMessage", "WordValidationMessage"]
+
 # Deve ser retirado ao final dessa etapa
 from dash import Dash, dcc, html, Input, Output
 from pypmml import Model
@@ -45,9 +48,18 @@ def get_uri():
     print(uri)
     return uri
 
+def redis_env():
+    load_dotenv()
+    psswrd  = environ.get('REDIS_PASSWORD')
+    host    = environ.get('REDIS_HOST')
+    return (psswrd, host)
 
 
+# Redis Setup
+_, rh = redis_env()
+comns = redis.Redis(host=rh, port=6379, decode_responses=True)
 
+# Flask Setup
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = get_uri()
 db = SQLAlchemy(app)
@@ -472,8 +484,36 @@ def post():
 
     # Lista que armazena os novos posts, utilizados pelos mecanismos de visualização
     global post_data
+
+
+
     post_data.append(result)
-    print('ADCIONADO', result)
+
+
+    #filtrar mensagens de interesse para o knime
+    if (result['messageType'] in interests):
+        
+        try:
+            # Redis não aceita bool
+            result['correct'] = int(result['correct'])
+        except KeyError:
+
+            # Para mensagens incompatíveis
+            result['correct']   = "None"
+            result['word']      = "None"
+
+        # Exclusivo para TimeStatsMessage :(
+        try:
+            result['timeEvent']
+        except KeyError:
+            result['timeEvent'] = "None"
+            result['timeType']  = "None"
+            result['level']     = "None"
+
+#        comns.hset('POST', f"'messageType': {msgtype}, 'time': {time}, 'playerID': {pID}, 'gameID': {gID}, 'resourceID': {rID}, 'word': {word}, 'correct': {crrt}, 'timeEvent': {tevt}, 'timeType': {ttype}, 'level': {lvl}")
+        
+        rpsswd, _ = redis_env()
+        comns.hset(rpsswd, mapping=result)
 
     return make_response(jsonify({"message": result}), 201)
 
@@ -605,6 +645,7 @@ def input_data(n_intervals):
     post_data = []
 
     data = pd.read_csv(CSV_TEMP, sep=",", encoding="ISO-8859-1")
+    print(len(data))
 
     try:
         data['correct'] = data['correct'].astype(bool)
@@ -704,3 +745,4 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
     app.run(host="0.0.0.0", port=5000, debug= True)
+    comns.close()

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--This file is auto-generated and is overwritten each time the workflow is saved.
-    The metadata have moved to the `workflow-metadata.xml` file.-->
-<KNIMEMetaInfo nrOfElements="2" xmlns="http://www.knime.org/2.9/metainfo">
-    <element form="multiline" name="Comments" read-only="false">&lt;p>docker do servidor falta um port para o mysql connector&lt;/p>&lt;p>&lt;/p></element>
-    <element form="text" name="Last Edited" read-only="true">2025-11-14 18:09:30 -0300</element>
-</KNIMEMetaInfo>

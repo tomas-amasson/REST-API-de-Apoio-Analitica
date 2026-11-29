@@ -1,0 +1,19 @@
+id,messageType,time,playerID,gameID,resourceID,word,correct,timeEvent,timeType,level
+1,TimeStatsMessage,1787481480.0,0,1,3,,,1.0,0.0,1
+2,WordValidationMessage,1787481481.0,0,1,3,Erro 0,False,,,
+3,TimeStatsMessage,1787481701.0,0,1,3,,,1.0,1.0,1
+4,TimeStatsMessage,1787481481.0,1,1,3,,,1.0,0.0,1
+5,WordValidationMessage,1787481482.0,1,1,3,Erro 1,True,,,
+6,TimeStatsMessage,1787481577.0,1,1,3,,,1.0,1.0,1
+7,TimeStatsMessage,1787481482.0,2,1,3,,,1.0,0.0,1
+8,WordValidationMessage,1787481483.0,2,1,3,Erro 2,False,,,
+9,TimeStatsMessage,1787481603.0,2,1,3,,,1.0,1.0,1
+10,TimeStatsMessage,1787481483.0,3,1,3,,,1.0,0.0,1
+11,WordValidationMessage,1787481484.0,3,1,3,Erro 3,True,,,
+12,TimeStatsMessage,1787481583.0,3,1,3,,,1.0,1.0,1
+13,TimeStatsMessage,1787481484.0,4,1,3,,,1.0,0.0,1
+14,WordValidationMessage,1787481485.0,4,1,3,Erro 4,False,,,
+15,TimeStatsMessage,1787481562.0,4,1,3,,,1.0,1.0,1
+16,TimeStatsMessage,1787481485.0,5,1,3,,,1.0,0.0,1
+17,WordValidationMessage,1787481486.0,5,1,3,Erro 5,True,,,
+18,TimeStatsMessage,1787481593.0,5,1,3,,,1.0,1.0,1

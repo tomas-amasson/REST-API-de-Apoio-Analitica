@@ -1,2 +1,4 @@
 knime_5.8.4
 .env
+__pycache__
+Miniconda3-latest-Linux-x86_64.sh

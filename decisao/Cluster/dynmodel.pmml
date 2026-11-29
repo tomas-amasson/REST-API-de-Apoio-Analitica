@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PMML version="4.2" xmlns="http://www.dmg.org/PMML-4_2">
+  <Header copyright="tomas">
+    <Application name="KNIME" version="5.11.0"/>
+  </Header>
+  <DataDictionary numberOfFields="7">
+    <DataField name="time_s" optype="categorical" dataType="string"/>
+    <DataField name="playerID" optype="continuous" dataType="integer">
+      <Interval closure="closedClosed" leftMargin="19669.0" rightMargin="123456.0"/>
+    </DataField>
+    <DataField name="gameID" optype="continuous" dataType="integer">
+      <Interval closure="closedClosed" leftMargin="1.0" rightMargin="1.0"/>
+    </DataField>
+    <DataField name="level" optype="continuous" dataType="double">
+      <Interval closure="closedClosed" leftMargin="0.0" rightMargin="2.0"/>
+    </DataField>
+    <DataField name="Tempo" optype="continuous" dataType="double">
+      <Interval closure="closedClosed" leftMargin="0.0" rightMargin="1.0"/>
+    </DataField>
+    <DataField name="Erros" optype="continuous" dataType="double">
+      <Interval closure="closedClosed" leftMargin="0.0" rightMargin="1.0"/>
+    </DataField>
+    <DataField name="Performance" optype="continuous" dataType="double">
+      <Interval closure="closedClosed" leftMargin="89.24109373884487" rightMargin="60240.96385542169"/>
+    </DataField>
+  </DataDictionary>
+  <ClusteringModel modelName="k-means" functionName="clustering" modelClass="centerBased" numberOfClusters="3">
+    <MiningSchema>
+      <MiningField name="Tempo" invalidValueTreatment="asIs"/>
+      <MiningField name="Erros" invalidValueTreatment="asIs"/>
+    </MiningSchema>
+    <ComparisonMeasure kind="distance">
+      <squaredEuclidean/>
+    </ComparisonMeasure>
+    <ClusteringField field="Tempo" compareFunction="absDiff"/>
+    <ClusteringField field="Erros" compareFunction="absDiff"/>
+    <Cluster name="cluster_0" size="12">
+      <Array n="2" type="real">0.7043343653250774 0.1471014492753623 </Array>
+    </Cluster>
+    <Cluster name="cluster_1" size="19">
+      <Array n="2" type="real">0.11080332409972299 0.034324942791762014 </Array>
+    </Cluster>
+    <Cluster name="cluster_2" size="12">
+      <Array n="2" type="real">0.325421396628827 0.17753623188405798 </Array>
+    </Cluster>
+  </ClusteringModel>
+</PMML>
