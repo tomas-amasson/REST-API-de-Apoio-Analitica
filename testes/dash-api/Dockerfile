@@ -1,9 +1,8 @@
 FROM python:3.12.3
-COPY dash-api/libraries.txt .
-RUN pip install --no-cache-dir -r libraries.txt
-
-# Dash workdir
 WORKDIR /dapi
+
+COPY libraries.txt .
+RUN pip install --no-cache-dir -r libraries.txt
 
 ENV JAVA_HOME=/dapi/knime_5.8.4/plugins/org.knime.binary.jre.linux.x86_64_17.0.5.20221116/jre
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
