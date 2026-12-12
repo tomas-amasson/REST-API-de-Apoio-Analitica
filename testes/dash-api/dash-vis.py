@@ -75,8 +75,8 @@ def visualizate():
 
         fx.add_trace(
             go.Scatter(
-                x=subset["TempoOriginal"].tolist(),
-                y=subset["ErrosOriginal"].tolist(),
+                x=subset["Tempo"].tolist(),
+                y=subset["Erros"].tolist(),
                 mode="markers",
                 name=str(cluster),
                 marker={
@@ -90,8 +90,8 @@ def visualizate():
         )
     fx.update_layout(
         title="ErrosxTempo",
-        xaxis_title="TempoOriginal",
-        yaxis_title="ErrosOriginal",
+        xaxis_title="Tempo",
+        yaxis_title="Erros",
         xaxis={"range": [0, 1100]},
         yaxis={"range": [0, 120]}
     )
@@ -128,8 +128,8 @@ def input_data(n_intervals):
         for i, cluster in enumerate(["cluster_0", "cluster_1", "cluster_2"]):
             subset = data[data["Cluster"] == cluster]
             
-            current_figure.data[i].x += tuple(subset['TempoOriginal'].to_list())
-            current_figure.data[i].y += tuple(subset['ErrosOriginal'].to_list())
+            current_figure.data[i].x += tuple(subset['Tempo'].to_list())
+            current_figure.data[i].y += tuple(subset['Erros'].to_list())
             current_figure.data[i].marker.size += tuple(subset['Performance'].to_list())
 
             #ndata["x"].append(subset["TempoOriginal"].to_list())

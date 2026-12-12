@@ -2,8 +2,7 @@
 
 services:
   api:
-    build: 
-      dockerfile: Dockerfile.flask
+    build: ./flask-api/
     depends_on:
       db:
         condition: service_healthy
@@ -18,8 +17,7 @@ services:
       - .env
 
   dash_vis:
-    build: 
-      dockerfile: Dockerfile.dash
+    build: ./dash-api/
     depends_on:
       redis_comns:
         condition: service_healthy

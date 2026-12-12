@@ -20,7 +20,7 @@
             <config key="upper_bound">
                 <entry key="datacell" type="xstring" value="org.knime.core.data.def.LongCell"/>
                 <config key="org.knime.core.data.def.LongCell">
-                    <entry key="LongCell" type="xlong" value="27"/>
+                    <entry key="LongCell" type="xlong" value="7"/>
                 </config>
             </config>
         </config>
@@ -92,7 +92,7 @@
             </config>
             <config key="upper_bound">
                 <entry key="datacell" type="xstring" value="org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell"/>
-                <entry key="datacell_serialized" type="xstring" value="rO0ABXNyADhvcmcua25pbWUuY29yZS5kYXRhLnRpbWUuem9uZWRkYXRldGltZS5ab25lZERhdGVUaW1lQ2VsbFhmRqH3wRURAgABTAAPbV96b25lZERhdGVUaW1ldAAZTGphdmEvdGltZS9ab25lZERhdGVUaW1lO3hyABxvcmcua25pbWUuY29yZS5kYXRhLkRhdGFDZWxsZunoiVaJsoACAAB4cHNyAA1qYXZhLnRpbWUuU2VylV2EuhsiSLIMAAB4cHcfBgAAB+oIFwcr6vQHABFBbWVyaWNhL1Nhb19QYXVsb3g="/>
+                <entry key="datacell_serialized" type="xstring" value="rO0ABXNyADhvcmcua25pbWUuY29yZS5kYXRhLnRpbWUuem9uZWRkYXRldGltZS5ab25lZERhdGVUaW1lQ2VsbFhmRqH3wRURAgABTAAPbV96b25lZERhdGVUaW1ldAAZTGphdmEvdGltZS9ab25lZERhdGVUaW1lO3hyABxvcmcua25pbWUuY29yZS5kYXRhLkRhdGFDZWxsZunoiVaJsoACAAB4cHNyAA1qYXZhLnRpbWUuU2VylV2EuhsiSLIMAAB4cHceBgAAB+oIFwfK9AcAEUFtZXJpY2EvU2FvX1BhdWxveA=="/>
             </config>
         </config>
         <config key="column_properties"/>
@@ -110,13 +110,13 @@
             <config key="lower_bound">
                 <entry key="datacell" type="xstring" value="org.knime.core.data.def.DoubleCell"/>
                 <config key="org.knime.core.data.def.DoubleCell">
-                    <entry key="DoubleCell" type="xdouble" value="25.0"/>
+                    <entry key="DoubleCell" type="xdouble" value="714.0"/>
                 </config>
             </config>
             <config key="upper_bound">
                 <entry key="datacell" type="xstring" value="org.knime.core.data.def.DoubleCell"/>
                 <config key="org.knime.core.data.def.DoubleCell">
-                    <entry key="DoubleCell" type="xdouble" value="302.0"/>
+                    <entry key="DoubleCell" type="xdouble" value="898.0"/>
                 </config>
             </config>
         </config>
@@ -160,13 +160,13 @@
             <config key="lower_bound">
                 <entry key="datacell" type="xstring" value="org.knime.core.data.def.DoubleCell"/>
                 <config key="org.knime.core.data.def.DoubleCell">
-                    <entry key="DoubleCell" type="xdouble" value="33112.58278145696"/>
+                    <entry key="DoubleCell" type="xdouble" value="11135.8574610245"/>
                 </config>
             </config>
             <config key="upper_bound">
                 <entry key="datacell" type="xstring" value="org.knime.core.data.def.DoubleCell"/>
                 <config key="org.knime.core.data.def.DoubleCell">
-                    <entry key="DoubleCell" type="xdouble" value="151515.15151515152"/>
+                    <entry key="DoubleCell" type="xdouble" value="12254.901960784313"/>
                 </config>
             </config>
         </config>
