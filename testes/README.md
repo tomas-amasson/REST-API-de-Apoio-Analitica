@@ -21,6 +21,8 @@ Também é necessário um arquivo ".env" com as seguintes informações:
 - MYSQL_HOST=seu_host
 - MYSQL_ROOT_PASSWORD=sua_senha
 - MYSQL_DATABASE=seu_db
+- REDIS_HOST=seu_redis_host
+- REDIS_PASSWORD=sua_senha_redis
 
 Para utilizar o docker, é necessário que:
 - MYSQL_HOST=db
